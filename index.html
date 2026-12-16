@@ -1563,8 +1563,8 @@ const SITE = {
           cv = document.getElementById("trailCanvas"), ctx = cv.getContext("2d"),
           marksG = document.getElementById("flightMarks"), grid = document.getElementById("flightGrid");
     const ROUTES = {
-      wide: { box: "0 0 1200 700", base: 700, d: "M-80 610 C 150 545, 340 665, 560 590 S 760 360, 980 300 S 1200 255, 1320 250", at: [.2, .4, .6, .8] },
-      tall: { box: "0 0 400 900", base: 900, d: "M-40 595 C 70 555, 170 610, 270 550 S 380 485, 460 470", at: [.4, .7] }
+      wide: { box: "0 0 1200 700", base: 700, d: "M-80 600 C 140 500, 330 705, 560 600 S 745 325, 980 275 S 1200 240, 1320 236", at: [.2, .4, .6, .8] },
+      tall: { box: "0 0 400 900", base: 900, d: "M-40 600 C 70 535, 170 640, 270 550 S 380 478, 460 462", at: [.4, .7] }
     };
     const N = 600;               // pre-sampled points along the route, so each frame is a cheap lookup
     let pts = [], dots = [], marks = [], raf = 0, timer = 0, ang = null, lastT = 0, flying = false, map = { s: 1, x: 0, y: 0 }, lit = 0;
@@ -1625,18 +1625,22 @@ const SITE = {
     let timeline = [], dur = 2600;
     function buildTimeline() {
       const at = (window.matchMedia("(max-width: 900px)").matches ? ROUTES.tall : ROUTES.wide).at;
+      // Cinematic speed ramp (like an editor's speed graph): slow-motion takeoff,
+      // whip through the dip, slow-motion hang as it crests, then rocket out.
+      const keys = [[0, .32], [.1, .34], [.3, 2.1], [.44, 2.1], [.58, .34], [.68, .34], [.84, 2.5], [1, 2.6]];
+      const sm = t => t * t * (3 - 2 * t);
       const speed = p => {
-        let v = 1.35;
-        at.forEach(f => { v -= 0.95 * Math.exp(-Math.pow((p - f) / 0.05, 2)); });
-        v *= 0.45 + 0.55 * Math.min(1, p / 0.12);            // takeoff
-        v *= 0.4 + 0.6 * Math.min(1, (1 - p) / 0.14);        // glide out
-        return Math.max(0.22, v);
+        for (let i = 1; i < keys.length; i++) if (p <= keys[i][0]) {
+          const [p0, v0] = keys[i - 1], [p1, v1] = keys[i];
+          return v0 + (v1 - v0) * sm((p - p0) / (p1 - p0));
+        }
+        return keys[keys.length - 1][1];
       };
       const S = 800, tAt = [0];
       for (let i = 1; i <= S; i++) { const p = (i - .5) / S; tAt.push(tAt[i - 1] + 1 / (S * speed(p))); }
       const total = tAt[S];
       timeline = tAt.map(t => t / total);                     // fraction of time at progress i/S
-      dur = Math.round(total * 1700);                          // ~2.8s total
+      dur = Math.round(total * 2400);                          // ~3s total
     }
     function progressAt(k) {
       let lo = 0, hi = timeline.length - 1;
