@@ -205,20 +205,19 @@ p { margin: 0; }
   border-radius: var(--radius-lg); color: #fff; overflow: hidden; overflow: clip; isolation: isolate;
 }
 .flight { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
-.flight { will-change: transform; }
 .flight-plane { position: absolute; left: 0; top: 0; z-index: -1; width: 46px; height: 35px; margin: -17.5px 0 0 -23px; opacity: 0; pointer-events: none; }
 .flight-plane svg { width: 100%; height: 100%; fill: var(--cream); display: block; }
-.flight .tdot { fill: rgba(255,253,248,.62); opacity: 0; transition: opacity .35s ease-out; }
-.flight .tdot.on { opacity: 1; }
-.flight .trail-g { transition: opacity .9s ease; }
-.flight .trail-g.fade { opacity: 0; }
+.flight-trail { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; transition: opacity .9s ease; }
+.flight-marks { position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity .9s ease; }
+.flight-trail.fade, .flight-marks.fade { opacity: 0; }
 .flight .grid line { stroke: rgba(255,253,248,.06); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.mark .drop { stroke: rgba(255,253,248,.16); stroke-width: 1.2; stroke-dasharray: 3 6; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 1.2s ease; }
-.mark .halo { fill: rgba(255,253,248,.16); }
-.mark .dot { fill: var(--cream); }
-.mark > g { opacity: 0; scale: .3; transform-box: fill-box; transform-origin: center; transition: opacity .9s cubic-bezier(.16,1,.3,1), scale .9s cubic-bezier(.16,1,.3,1); }
-.mark.on > g { opacity: 1; scale: 1; }
-.mark.on .drop { opacity: 1; }
+.fmark { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.fmark .halo, .fmark .dot { position: absolute; border-radius: 50%; opacity: 0; transform: scale(.3); transition: opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1); }
+.fmark .halo { width: 24px; height: 24px; left: -12px; top: -12px; background: rgba(255,253,248,.16); }
+.fmark .dot { width: 10px; height: 10px; left: -5px; top: -5px; background: var(--cream); }
+.fmark .drop { position: absolute; left: -.6px; top: 12px; width: 0; border-left: 1.2px dashed rgba(255,253,248,.18); opacity: 0; transition: opacity 1.2s ease; }
+.fmark.on .halo, .fmark.on .dot { opacity: 1; transform: none; }
+.fmark.on .drop { opacity: 1; }
 
 .mh-hero { max-width: 1240px; margin: auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(56px, 7vw, 96px) clamp(20px, 4vw, 48px) clamp(72px, 8vw, 112px); }
 .mh-eyebrow { font-weight: 700; font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; color: var(--cream); margin: 0; }
@@ -728,8 +727,9 @@ html.lenis, html.lenis body { height: auto; }
   <div class="hero grain">
     <svg class="flight" id="flight" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g class="grid" id="flightGrid"></g>
-      <g class="trail-g" id="trailG"><g id="trailDots"></g><g id="flightMarks"></g></g>
     </svg>
+    <canvas class="flight-trail" id="trailCanvas" aria-hidden="true"></canvas>
+    <div class="flight-marks" id="flightMarks" aria-hidden="true"></div>
     <div class="flight-plane" id="plane" aria-hidden="true"><svg viewBox="-24 -16 42 32"><path d="M16 0 L-4 -3.2 L-9 -14 L-13.5 -14 L-10 -3.2 L-17 -2.4 L-20 -8 L-22.5 -8 L-20.5 0 L-22.5 8 L-20 8 L-17 2.4 L-10 3.2 L-13.5 14 L-9 14 L-4 3.2 Z"/></svg></div>
     <div class="mh-hero">
       <div>
@@ -1560,7 +1560,7 @@ const SITE = {
 
     const NS = "http://www.w3.org/2000/svg";
     const hero = document.querySelector(".hero"), svg = document.getElementById("flight"), plane = document.getElementById("plane"),
-          trailG = document.getElementById("trailG"), dotsG = document.getElementById("trailDots"),
+          cv = document.getElementById("trailCanvas"), ctx = cv.getContext("2d"),
           marksG = document.getElementById("flightMarks"), grid = document.getElementById("flightGrid");
     const ROUTES = {
       wide: { box: "0 0 1200 700", base: 700, d: "M-80 610 C 150 545, 340 665, 560 590 S 760 360, 980 300 S 1200 255, 1320 250", at: [.2, .4, .6, .8] },
@@ -1578,33 +1578,34 @@ const SITE = {
       path.remove();
       grid.innerHTML = "";
       [175, 350, 525].forEach(y => grid.appendChild(el("line", { x1: -200, x2: 1400, y1: y, y2: y })));
-      dotsG.innerHTML = "";
-      const gap = 13, count = Math.floor(L / gap);
-      dots = Array.from({ length: count }, (_, i) => {
-        const q = pts[Math.round((i * gap / L) * N)], c = el("circle", { class: "tdot", cx: q.x, cy: q.y, r: 1.9 });
-        dotsG.appendChild(c); return c;
-      });
-      marksG.innerHTML = "";
-      marks = r.at.map(f => {
-        const q = pts[Math.round(f * N)], g = el("g", { class: "mark" }), inner = el("g", {});
-        g.appendChild(el("line", { class: "drop", x1: q.x, x2: q.x, y1: q.y + 12, y2: r.base }));
-        inner.appendChild(el("circle", { class: "halo", cx: q.x, cy: q.y, r: 12 }));
-        inner.appendChild(el("circle", { class: "dot", cx: q.x, cy: q.y, r: 5 }));
-        g.appendChild(inner); g.dataset.at = f; marksG.appendChild(g);
-        return g;
-      });
-      // viewBox units -> pixels inside the hero card (for the HTML plane)
+      // viewBox units -> pixels inside the hero card
       const m = svg.getScreenCTM(), hb = hero.getBoundingClientRect();
       map = m ? { s: m.a, x: m.e - hb.left, y: m.f - hb.top } : map;
+      const px = q => ({ x: map.x + q.x * map.s, y: map.y + q.y * map.s });
       plane.style.width = (40 * map.s) + "px"; plane.style.height = (30 * map.s) + "px";
       plane.style.margin = `${-15 * map.s}px 0 0 ${-20 * map.s}px`;
+      // Trail: dots are painted onto a canvas one at a time (no per-frame SVG repaint)
+      const dpr = Math.min(3, window.devicePixelRatio || 1);
+      cv.width = Math.round(hb.width * dpr); cv.height = Math.round(hb.height * dpr);
+      cv.style.width = hb.width + "px"; cv.style.height = hb.height + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "rgba(255,253,248,.62)";
+      const gap = 13, count = Math.floor(L / gap), rr = Math.max(1.4, 1.9 * map.s);
+      dots = Array.from({ length: count }, (_, i) => { const q = px(pts[Math.round((i * gap / L) * N)]); q.r = rr; return q; });
+      marksG.innerHTML = "";
+      marks = r.at.map(f => {
+        const q = px(pts[Math.round(f * N)]), d = document.createElement("div");
+        d.className = "fmark"; d.style.transform = `translate3d(${q.x}px, ${q.y}px, 0)`;
+        d.innerHTML = `<span class="drop" style="height:${Math.max(0, hb.height - q.y - 12)}px"></span><span class="halo"></span><span class="dot"></span>`;
+        d.dataset.at = f; marksG.appendChild(d); return d;
+      });
       lit = 0;
     }
     const at = p => { const f = Math.max(0, Math.min(1, p)) * N, i = Math.floor(f), k = f - i, a = pts[i], b = pts[Math.min(N, i + 1)]; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; };
     function setTrail(p) {
       const want = Math.round(p * dots.length);
-      if (want > lit) for (let i = lit; i < want; i++) dots[i].classList.add("on");
-      else if (want < lit) for (let i = want; i < lit; i++) dots[i].classList.remove("on");
+      if (want < lit) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); lit = 0; }
+      for (let i = lit; i < want; i++) { const d = dots[i]; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.2832); ctx.fill(); }
       lit = want;
       marks.forEach(g => g.classList.toggle("on", p >= +g.dataset.at));
     }
@@ -1645,7 +1646,7 @@ const SITE = {
     }
     function fly(delay) {
       cancelAnimationFrame(raf); clearTimeout(timer); flying = true;
-      trailG.classList.remove("fade"); ang = null; lastT = 0; setTrail(0); plane.style.opacity = 0;
+      cv.classList.remove("fade"); marksG.classList.remove("fade"); ang = null; lastT = 0; setTrail(0); plane.style.opacity = 0;
       timer = setTimeout(() => {
         let t0 = null; if (!timeline.length) buildTimeline();
         const step = t => {
@@ -1655,7 +1656,7 @@ const SITE = {
           raf = 0;
           timer = setTimeout(() => {
             if (!onHome()) { flying = false; return; }
-            trailG.classList.add("fade");
+            cv.classList.add("fade"); marksG.classList.add("fade");
             timer = setTimeout(() => fly(0), 1000);
           }, 9000);
         };
