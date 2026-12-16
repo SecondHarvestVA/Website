@@ -48,7 +48,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
 body {
   margin: 0;
   background: var(--cream);
@@ -199,82 +199,129 @@ p { margin: 0; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(120% 90% at 50% 0%, #929958 0%, var(--sage-deep) 60%, #7A8144 100%);
 }
+/* Home hero: sage card, big name, fanned photo deck, and a plane gliding a growth-graph route */
 .hero {
   position: relative; margin: 12px auto 0; width: min(100% - 2 * var(--gutter), 1440px);
-  border-radius: var(--radius-lg); color: #fff; overflow: hidden;
-  padding: clamp(28px, 5vw, 64px) clamp(16px, 3vw, 40px) 0;
-  isolation: isolate;
+  border-radius: var(--radius-lg); color: #fff; overflow: hidden; overflow: clip; isolation: isolate;
 }
-/* Hero: big centered wordmark, then photo (left) + logo and copy (right) */
-.hero-kicker {
-  display: flex; justify-content: center; align-items: center; gap: 10px;
-  font-weight: 600; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase;
-}
-.hero-kicker .spark { width: 14px; height: 14px; fill: currentColor; stroke: none; }
-.wordmark {
-  font-family: var(--font-display); font-weight: 900; text-transform: uppercase; text-align: center;
-  line-height: .92; letter-spacing: 0; margin-top: clamp(12px, 1.6vw, 20px);
-  font-size: clamp(2.6rem, 6.3vw, 6.4rem); white-space: nowrap;
-}
-.hero-grid {
-  display: grid; gap: clamp(32px, 5vw, 80px); align-items: center;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "slides copy";
-  width: min(100%, 1180px); margin: clamp(16px, 2.4vw, 32px) auto 0; padding-bottom: clamp(48px, 5.5vw, 88px);
-}
-.hero-copy { grid-area: copy; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; position: relative; }
-.hero-intro { display: flex; flex-direction: column; align-items: center; gap: clamp(20px, 2.4vw, 30px); }
-.hero-logo-wrap { --logo: clamp(220px, 22vw, 330px); position: relative; display: flex; justify-content: center; z-index: 2; }
-.hero-logo {
-  width: var(--logo); aspect-ratio: 1; border-radius: 50%;
-  box-shadow: 0 0 0 clamp(5px, .7vw, 9px) rgba(255, 253, 248, .35), 0 24px 44px -18px rgba(43, 51, 22, .55);
-  animation: logo-in .9s var(--ease) both .1s;
-}
-@keyframes logo-in { from { opacity: 0; transform: translateY(36px) rotate(-12deg) scale(.92); } to { opacity: 1; transform: none; } }
-.hero-tagline {
-  max-width: 34ch; margin: clamp(26px, 3vw, 40px) auto 0; text-align: center;
-  font-size: clamp(1.15rem, 1.6vw, 1.4rem); font-weight: 600; line-height: 1.4; text-wrap: balance;
-}
-.hero .doodle { position: absolute; z-index: 2; color: #fff; pointer-events: none; width: clamp(48px, 4.6vw, 76px); }
-.hero .doodle-a { left: calc(50% + var(--logo) / 2 + 12px); top: 2%; transform: rotate(8deg); }
-.hero .doodle-b { right: calc(50% + var(--logo) / 2 + 12px); top: 14%; transform: scaleX(-1) rotate(8deg); }
-.hero-actions { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(24px, 2.8vw, 36px); }
-.hero-cta { max-width: 100%; text-align: left; }
+.flight { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
+.flight .trail { fill: none; stroke: rgba(255,253,248,.6); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: .5 13; vector-effect: non-scaling-stroke; }
+.flight .reveal-path { fill: none; stroke: #fff; stroke-width: 40; }
+.flight .plane { opacity: 0; }
+.flight .plane path { fill: var(--cream); }
+.flight .trail-g { transition: opacity .9s ease; }
+.flight .trail-g.fade { opacity: 0; }
+.flight .grid line { stroke: rgba(255,253,248,.06); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mark .drop { stroke: rgba(255,253,248,.16); stroke-width: 1.2; stroke-dasharray: 3 6; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 1.2s ease; }
+.mark .halo { fill: rgba(255,253,248,.16); }
+.mark .dot { fill: var(--cream); }
+.mark > g { opacity: 0; scale: .3; transform-box: fill-box; transform-origin: center; transition: opacity .9s cubic-bezier(.16,1,.3,1), scale .9s cubic-bezier(.16,1,.3,1); }
+.mark.on > g { opacity: 1; scale: 1; }
+.mark.on .drop { opacity: 1; }
 
-/* Slideshow */
-.photo-col { grid-area: slides; justify-self: center; width: min(100%, 580px); min-width: 0; position: relative; }
-.slideshow {
-  position: relative; margin: 0; width: 100%; aspect-ratio: 3 / 2;
-  border-radius: var(--radius-md); overflow: hidden;
-  box-shadow: 0 0 0 clamp(5px, .7vw, 9px) rgba(255, 253, 248, .35), 0 28px 50px -22px rgba(43, 51, 22, .55);
-}
-.slide-track { display: flex; height: 100%; transition: transform .8s var(--ease); }
-.slide-track.no-anim { transition: none; }
-.slide { flex: 0 0 100%; height: 100%; margin: 0; }
-.slide img { width: 100%; height: 100%; object-fit: cover; }
-.slide-controls {
-  position: absolute; left: 14px; bottom: 14px;
-  display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 12px; border-radius: 999px;
-  background: rgba(255, 253, 248, .92); box-shadow: var(--shadow); color: var(--ink);
-}
-.slide-dots { display: flex; align-items: center; }
-.slide-dot { width: 28px; height: 28px; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; padding: 0; border-radius: 50%; }
-.slide-dot::before { content: ""; width: 9px; height: 9px; border-radius: 999px; background: rgba(43, 51, 22, .3); transition: width .3s var(--ease), background .3s; }
-.slide-dot[aria-current="true"]::before { width: 22px; background: var(--bread); }
-.slide-dot[aria-current="true"] { width: 36px; }
-.slide-pause { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--ink); color: var(--cream); cursor: pointer; display: grid; place-items: center; margin-left: 4px; }
-.slide-pause .icon { width: 16px; height: 16px; }
+.mh-hero { max-width: 1240px; margin: auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(56px, 7vw, 96px) clamp(20px, 4vw, 48px) clamp(72px, 8vw, 112px); }
+.mh-eyebrow { font-weight: 700; font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; color: var(--cream); margin: 0; }
+.mh-eyebrow::before { content: ""; width: 30px; height: 2px; background: currentColor; }
+.mh-hero h1 { font-weight: 900; text-transform: uppercase; font-size: clamp(3rem, 6.2vw, 6.4rem); line-height: .92; margin: 20px 0 24px; letter-spacing: 0; }
+.mh-ln { display: block; white-space: nowrap; }
+.mh-ln.accent { color: var(--bread); }
+.badges { display: inline-flex; vertical-align: middle; margin-left: .18em; transform: translateY(-.08em); }
+.badges i { width: .62em; height: .62em; margin-left: -.12em; border-radius: 50%; display: inline-grid; place-items: center; border: .055em solid var(--sage-deep); box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+.badges i:first-child { margin-left: 0; }
+.badges svg { width: 52%; height: 52%; }
+.badges .b1 { background: var(--cream); color: var(--crust); } .badges .b2 { background: var(--tan); color: var(--ink); } .badges .b3 { background: var(--crust); color: var(--cream); }
+.mh-sub { max-width: 34ch; font-size: clamp(1.1rem, 1.5vw, 1.3rem); font-weight: 500; margin: 0 0 28px; color: rgba(255,255,255,.95); }
+.mh-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.mh-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 12px 24px; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none; font: 700 .95rem var(--font-body); background: var(--bread); color: var(--ink); box-shadow: 0 4px 0 var(--crust); white-space: nowrap; transition: transform .12s, box-shadow .12s, background .2s; }
+.mh-btn:hover { background: var(--bread-hover); }
+.mh-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--crust); }
+.mh-btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.75); }
+.mh-btn.ghost:hover { background: rgba(255,255,255,.12); }
+.mh-btn .arr { transition: transform .25s var(--ease); }
+.mh-btn:hover .arr { transform: translateX(4px); }
 
-@media (max-width: 899px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "slides"; }
-  .wordmark { white-space: normal; font-size: clamp(2.6rem, 12vw, 5rem); }
-  .wordmark span { display: block; }
-  .hero-copy { align-items: center; text-align: center; }
-  .hero-intro { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  .hero-tagline { max-width: 30ch; }
-  .hero-actions { justify-content: center; width: 100%; }
-  .hero .doodle { display: none; }
-  .hero-kicker { font-size: .68rem; letter-spacing: .12em; white-space: nowrap; }
+.mh-art { position: relative; height: 440px; }
+@media (min-width: 901px) { .mh-art { left: clamp(16px, 3.2vw, 56px); } }
+.deck { position: absolute; right: 4%; top: 50%; width: min(360px, 86%); margin: 0; padding: 10px 10px 14px; border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 30px 60px -18px rgba(30,36,10,.55); transition: transform .9s var(--ease), opacity .6s; }
+.deck img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; }
+.deck figcaption { margin: 10px 6px 0; font-weight: 700; font-size: .95rem; line-height: 1.35; }
+.deck figcaption small { display: block; font-weight: 500; color: var(--ink-2); font-size: .85rem; }
+.deck[data-pos="0"] { transform: translate(0, -44%) rotate(3deg); z-index: 3; }
+.deck[data-pos="1"] { transform: translate(-46px, -60%) rotate(-5deg); z-index: 2; opacity: .92; }
+.deck[data-pos="2"] { transform: translate(-96px, -74%) rotate(-11deg); z-index: 1; opacity: .7; }
+.deck[data-pos="3"], .deck[data-pos="4"], .deck[data-pos="5"] { transform: translate(-96px, -74%) rotate(-11deg); z-index: 0; opacity: 0; }
+.deck.leaving { transform: translate(140px, -30%) rotate(16deg) !important; opacity: 0 !important; z-index: 4 !important; }
+.pass { position: absolute; z-index: 5; display: flex; align-items: stretch; border-radius: 14px; overflow: hidden; background: var(--paper); color: var(--ink); box-shadow: 0 16px 34px -12px rgba(30,36,10,.5); animation: bob 6s ease-in-out infinite; }
+.pass .main { padding: 10px 14px 11px; }
+.pass .lbl { display: block; font: 800 .6rem var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: var(--crust); }
+.pass .route { display: flex; align-items: center; gap: 6px; font: 700 .66rem var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-top: 2px; white-space: nowrap; }
+.pass .route svg { width: 12px; height: 12px; fill: var(--crust); }
+.pass b { display: block; font: 800 1.35rem var(--font-display); font-stretch: 125%; line-height: 1.05; margin-top: 4px; }
+.pass small { font-weight: 600; color: var(--ink-2); font-size: .78rem; }
+.pass .stub { position: relative; width: 40px; display: grid; place-items: center; background: var(--bread); border-left: 2px dashed rgba(43,51,22,.35); }
+.pass .stub svg { width: 18px; height: 18px; fill: var(--ink); }
+.pass .stub::before, .pass .stub::after { content: ""; position: absolute; left: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--sage-deep); }
+.pass .stub::before { top: -7px; } .pass .stub::after { bottom: -7px; }
+.pass.p2 .stub { background: var(--tan); }
+.pass.p1 { left: -4%; bottom: 6%; rotate: -6deg; }
+.pass.p2 { right: -2%; top: 2%; rotate: 7deg; animation-delay: -2.5s; }
+.logo-float { position: absolute; z-index: 6; right: 6%; bottom: -2%; width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 0 0 6px rgba(255,253,248,.45), 0 18px 34px -12px rgba(30,36,10,.6); animation: bob 7s ease-in-out infinite; animation-delay: -4s; }
+@keyframes bob { 50% { translate: 0 -12px; } }
+
+/* Load-in sequence (first visit to the home page) */
+.mh-intro .mh-eyebrow, .mh-intro .mh-ln, .mh-intro .mh-sub, .mh-intro .mh-cta { opacity: 0; animation: rise .9s var(--ease) forwards; }
+.mh-intro .mh-eyebrow { animation-delay: .15s; }
+.mh-intro .mh-ln:nth-child(1) { animation-delay: .28s; }
+.mh-intro .mh-ln:nth-child(2) { animation-delay: .43s; }
+.mh-intro .mh-sub { animation-delay: .75s; }
+.mh-intro .mh-cta { animation-delay: .9s; }
+@keyframes rise { from { opacity: 0; transform: translateY(40px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.mh-intro .badges i { transform: scale(0); animation: pop .5s cubic-bezier(.3,1.6,.5,1) forwards; }
+.mh-intro .badges i:nth-child(1) { animation-delay: .8s; } .mh-intro .badges i:nth-child(2) { animation-delay: .9s; } .mh-intro .badges i:nth-child(3) { animation-delay: 1s; }
+@keyframes pop { to { transform: scale(1); } }
+.mh-intro .deck { animation: deal 1s var(--ease) both; }
+.mh-intro .deck[data-pos="2"] { animation-delay: .55s; } .mh-intro .deck[data-pos="1"] { animation-delay: .7s; } .mh-intro .deck[data-pos="0"] { animation-delay: .85s; }
+@keyframes deal { from { opacity: 0; transform: translate(140px, -40%) rotate(16deg); } }
+.mh-intro .pass, .mh-intro .logo-float { opacity: 0; scale: .6; animation: popin .6s cubic-bezier(.3,1.5,.5,1) forwards, bob 6s ease-in-out 1.8s infinite; }
+.mh-intro .pass.p2 { animation-delay: 1.25s, 1.8s; } .mh-intro .pass.p1 { animation-delay: 1.4s, 1.8s; } .mh-intro .logo-float { animation-delay: 1.55s, 1.8s; }
+@keyframes popin { to { opacity: 1; scale: 1; } }
+
+@media (max-width: 900px) {
+  .mh-hero { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 44px; padding-bottom: 72px; }
+  .mh-hero > * { min-width: 0; }
+  .mh-hero h1 { font-size: min(11.4vw, 5rem); margin: 16px 0 18px; }
+  .mh-ln { white-space: normal; }
+  .badges { display: none; }
+  .mh-sub { font-size: 1.1rem; margin-bottom: 22px; }
+  .mh-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mh-cta .mh-btn { padding: 12px 10px; font-size: .9rem; gap: 6px; }
+  .mh-art { height: auto; aspect-ratio: 1 / 1.14; max-width: 420px; width: 100%; margin: 6px auto 0; }
+  .deck { right: auto; left: 50%; width: 76%; }
+  .deck[data-pos="0"] { transform: translate(-50%, -56%) rotate(2deg); }
+  .deck[data-pos="1"] { transform: translate(-56%, -63%) rotate(-4deg); }
+  .deck[data-pos="2"], .deck[data-pos="3"], .deck[data-pos="4"], .deck[data-pos="5"] { transform: translate(-60%, -69%) rotate(-8deg); }
+  .deck.leaving { transform: translate(10%, -40%) rotate(14deg) !important; }
+  .mh-intro .deck { animation-name: deal-m; }
+  @keyframes deal-m { from { opacity: 0; transform: translate(10%, -40%) rotate(14deg); } }
+  .pass.p2, .logo-float { display: none; }
+  .pass.p1 { left: 10%; right: 10%; bottom: 0; rotate: -2deg; }
+  .pass.p1 .main { flex: 1; min-width: 0; }
+  .pass b { font-size: 1.15rem; }
+  .flight .grid { display: none; }
 }
+@media (max-width: 380px) {
+  .mh-cta .mh-btn { font-size: .84rem; padding: 12px 8px; }
+  .pass .route { font-size: .58rem; letter-spacing: .06em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mh-intro * { animation: none !important; opacity: 1 !important; scale: 1 !important; }
+  .pass, .logo-float { animation: none; }
+  .deck { transition: none; }
+}
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
 
 /* Floating credentials card, like the partner badge under the reference hero */
 .creds {
@@ -586,7 +633,7 @@ p { margin: 0; }
 </style>
 </head>
 <body>
-<script>document.documentElement.classList.add("js");</script>
+<script>document.documentElement.classList.add("js");if(/^#?\/?$/.test(location.hash))document.documentElement.classList.add("mh-intro");setTimeout(function(){document.documentElement.classList.remove("mh-intro")},2900);</script>
 
 <!-- Icon sprite (Lucide-style strokes) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -642,7 +689,7 @@ p { margin: 0; }
   </div>
 </header>
 
-<div class="menu-overlay grain" id="menu" role="dialog" aria-modal="true" aria-label="Site menu">
+<div class="menu-overlay grain" id="menu" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Site menu">
   <div class="menu-top">
     <img src="assets/logo.jpg" alt="" width="56" height="56">
     <button class="menu-btn" type="button" data-close-menu aria-label="Close menu"><svg class="icon"><use href="#i-x"/></svg></button>
@@ -673,40 +720,35 @@ p { margin: 0; }
 <section class="page" data-route="" data-title="Second Harvest | Student-led food recovery in Loudoun County" tabindex="-1" aria-labelledby="home-title">
 
   <div class="hero grain">
-    <p class="hero-kicker"><svg class="spark" aria-hidden="true"><use href="#i-spark"/></svg> Youth-led &middot; Loudoun County, VA <svg class="spark" aria-hidden="true"><use href="#i-spark"/></svg></p>
-    <h1 class="wordmark" id="home-title"><span>Second</span> <span>Harvest</span></h1>
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <div class="hero-intro">
-          <div class="hero-logo-wrap">
-            <svg class="doodle doodle-a" aria-hidden="true"><use href="#d-scores"/></svg>
-            <svg class="doodle doodle-b" aria-hidden="true"><use href="#d-scores"/></svg>
-            <img class="hero-logo" src="assets/logo-large.jpg" width="900" height="900" fetchpriority="high" alt="Second Harvest logo: a basket of bread inside a circle with the words Second Harvest">
-          </div>
-        </div>
-        <div class="hero-actions">
-          <a class="pill-link hero-cta" href="#/start-a-chapter">Start a chapter at your school <span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span></a>
+    <svg class="flight" id="flight" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><mask id="trailMask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1800" height="1400"><path class="reveal-path" id="revealPath"/></mask></defs>
+      <g class="grid" id="flightGrid"></g>
+      <g class="trail-g" id="trailG"><path class="trail" id="trailPath" mask="url(#trailMask)"/><g id="flightMarks"></g></g>
+      <g class="plane" id="plane"><path d="M16 0 L-4 -3.2 L-9 -14 L-13.5 -14 L-10 -3.2 L-17 -2.4 L-20 -8 L-22.5 -8 L-20.5 0 L-22.5 8 L-20 8 L-17 2.4 L-10 3.2 L-13.5 14 L-9 14 L-4 3.2 Z"/></g>
+    </svg>
+    <div class="mh-hero">
+      <div>
+        <p class="mh-eyebrow">Youth-led &middot; Aldie, Virginia</p>
+        <h1 id="home-title">
+          <span class="mh-ln">Second<span class="badges" aria-hidden="true"><i class="b1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 12h19a9.5 8 0 0 1-19 0Z"/></svg></i><i class="b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></i><i class="b3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 5.6 2.4 8.3 9 10.5-6.6 2.2-8.4 4.9-9 10.5-.6-5.6-2.4-8.3-9-10.5 6.6-2.2 8.4-4.9 9-10.5Z"/></svg></i></span></span>
+          <span class="mh-ln accent">Harvest</span>
+        </h1>
+        <p class="mh-sub">Students recovering surplus school cafeteria food for neighbors facing hunger.</p>
+        <div class="mh-cta">
+          <a class="mh-btn" href="#/start-a-chapter">Start a chapter <span class="arr" aria-hidden="true">&rarr;</span></a>
+          <a class="mh-btn ghost" href="#/impact">See our impact</a>
         </div>
       </div>
-
-      <!-- Photo slideshow: add or remove <figure class="slide"> blocks to change the photos -->
-      <div class="photo-col">
-      <section class="slideshow" aria-roledescription="carousel" aria-label="Photos of Second Harvest in action">
-        <div class="slide-track" aria-live="off">
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="1 of 7"><img src="assets/presenters-with-teacher.jpg" width="1400" height="1050" alt="Two Second Harvest ambassadors with a teacher in front of their Second Harvest presentation"></figure>
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="2 of 7"><img src="assets/classroom-talk.jpg" width="1170" height="878" alt="A Second Harvest ambassador presents food insecurity facts to an elementary school class"></figure>
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="3 of 7"><img src="assets/classroom-quiz.jpg" width="1170" height="878" alt="Ambassadors run a quiz on global hunger for an elementary class"></figure>
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="4 of 7"><img src="assets/team.jpg" width="1200" height="900" alt="Students giving peace signs after a Second Harvest classroom visit"></figure>
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="5 of 7"><img src="assets/classroom-lab.jpg" width="1160" height="1044" alt="Second Harvest ambassadors present to a full classroom of elementary students"></figure>
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="6 of 7"><img src="assets/classroom-duo.jpg" width="1170" height="1055" alt="Two Second Harvest leaders present Quick Facts about hunger to young students"></figure>
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="7 of 7"><img src="assets/classroom-wide.jpg" width="1170" height="882" alt="An ambassador leads a lesson in front of a full elementary classroom"></figure>
-        </div>
-        <div class="slide-controls">
-          <span class="slide-dots"></span>
-          <button class="slide-pause" type="button" aria-label="Pause slideshow"><svg class="icon"><use href="#i-pause"/></svg></button>
-        </div>
-      </section>
-      <p class="hero-tagline">Students recovering surplus school cafeteria food for neighbors facing hunger in Loudoun County.</p>
+      <!-- Photo deck: the front photo moves to the back every few seconds. Add or remove <figure class="deck"> blocks to change photos. -->
+      <div class="mh-art" aria-label="Photos of Second Harvest ambassadors in classrooms">
+        <figure class="deck" data-pos="4"><img src="assets/classroom-talk.jpg" width="1170" height="878" alt="A Second Harvest ambassador presents food insecurity facts to an elementary class"><figcaption>Quick facts<small>Teaching students about hunger in Virginia</small></figcaption></figure>
+        <figure class="deck" data-pos="3"><img src="assets/classroom-duo.jpg" width="1170" height="1055" alt="Two Second Harvest leaders present to young students"><figcaption>Classroom visit<small>Second Harvest leaders presenting</small></figcaption></figure>
+        <figure class="deck" data-pos="2"><img src="assets/classroom-lab.jpg" width="1160" height="1044" alt="Ambassadors presenting to a full elementary classroom"><figcaption>Classroom visit<small>Teaching younger students about food waste</small></figcaption></figure>
+        <figure class="deck" data-pos="1"><img src="assets/classroom-quiz.jpg" width="1170" height="878" alt="Ambassadors running a hunger quiz for students"><figcaption>Hunger quiz<small>How many people face hunger every day?</small></figcaption></figure>
+        <figure class="deck" data-pos="0"><img src="assets/presenters-with-teacher.jpg" width="1400" height="1050" alt="Two ambassadors with a teacher in front of their Second Harvest presentation" fetchpriority="high"><figcaption>Second Harvest presentation<small>Ambassadors with a partner teacher</small></figcaption></figure>
+        <div class="pass p2"><span class="main"><span class="lbl">Crew list</span><b>70+</b><small>student ambassadors</small></span><span class="stub"><svg viewBox="-24 -16 42 32" aria-hidden="true"><path d="M16 0 L-4 -3.2 L-9 -14 L-13.5 -14 L-10 -3.2 L-17 -2.4 L-20 -8 L-22.5 -8 L-20.5 0 L-22.5 8 L-20 8 L-17 2.4 L-10 3.2 L-13.5 14 L-9 14 L-4 3.2 Z"/></svg></span></div>
+        <div class="pass p1"><span class="main"><span class="lbl">Boarding pass</span><span class="route">Cafeteria <svg viewBox="-24 -16 42 32" aria-hidden="true"><path d="M16 0 L-4 -3.2 L-9 -14 L-13.5 -14 L-10 -3.2 L-17 -2.4 L-20 -8 L-22.5 -8 L-20.5 0 L-22.5 8 L-20 8 L-17 2.4 L-10 3.2 L-13.5 14 L-9 14 L-4 3.2 Z"/></svg> Food bank</span><b>5,200+ lbs</b></span><span class="stub"><svg viewBox="-24 -16 42 32" aria-hidden="true"><path d="M16 0 L-4 -3.2 L-9 -14 L-13.5 -14 L-10 -3.2 L-17 -2.4 L-20 -8 L-22.5 -8 L-20.5 0 L-22.5 8 L-20 8 L-17 2.4 L-10 3.2 L-13.5 14 L-9 14 L-4 3.2 Z"/></svg></span></div>
+        <img class="logo-float" src="assets/logo-large.jpg" alt="" width="900" height="900">
       </div>
     </div>
   </div>
@@ -767,7 +809,7 @@ p { margin: 0; }
         <h2 id="stats-title" class="h-xl">Small trays, <b class="scribble">big numbers<svg aria-hidden="true"><use href="#d-underline"/></svg></b></h2>
       </div>
       <div class="stats reveal">
-        <div class="stat stat--feature"><span class="stat-num">4,600+</span><span class="stat-label">pounds of food donated</span></div>
+        <div class="stat stat--feature"><span class="stat-num">5,200+</span><span class="stat-label">pounds of food donated</span></div>
         <div class="stat"><span class="stat-num">2</span><span class="stat-label">states with chapters</span></div>
         <div class="stat stat--sage"><span class="stat-num">70+</span><span class="stat-label">student ambassadors</span></div>
         <div class="stat"><span class="stat-num">7</span><span class="stat-label">LCPS high schools</span></div>
@@ -962,7 +1004,7 @@ p { margin: 0; }
 
   <section class="section" aria-label="Headline numbers">
     <div class="wrap stats reveal">
-      <div class="stat stat--feature"><span class="stat-num">4,600+</span><span class="stat-label">pounds of food donated</span></div>
+      <div class="stat stat--feature"><span class="stat-num">5,200+</span><span class="stat-label">pounds of food donated</span></div>
       <div class="stat"><span class="stat-num">2</span><span class="stat-label">states with chapters</span></div>
       <div class="stat stat--sage"><span class="stat-num">70+</span><span class="stat-label">student ambassadors</span></div>
       <div class="stat"><span class="stat-num">1,000+</span><span class="stat-label">elementary students reached across Northern Virginia</span></div>
@@ -974,18 +1016,18 @@ p { margin: 0; }
     <div class="wrap stack-lg">
       <div class="center stack reveal">
         <p class="eyebrow">Impact visuals</p>
-        <h2 id="viz-title" class="h-xl">What <b>4,600 pounds</b> looks like</h2>
+        <h2 id="viz-title" class="h-xl">What <b>5,200 pounds</b> looks like</h2>
       </div>
 
       <figure class="viz-card reveal" style="margin:0">
         <div class="viz-head">
           <div>
-            <h3 class="h-md" style="font-weight:700">4,600+ pounds of food donated</h3>
+            <h3 class="h-md" style="font-weight:700">5,200+ pounds of food donated</h3>
             <p>Food that would have been thrown away, delivered to food banks instead.</p>
           </div>
-          <span class="viz-key"><svg class="bowl" aria-hidden="true"><use href="#i-bowl"/></svg> = 46 lbs of food</span>
+          <span class="viz-key"><svg class="bowl" aria-hidden="true"><use href="#i-bowl"/></svg> = 52 lbs of food</span>
         </div>
-        <div class="pictogram" id="pictogram" role="img" aria-label="Pictogram: 100 bowls, each representing 46 pounds of food, for 4,600 pounds donated"></div>
+        <div class="pictogram" id="pictogram" role="img" aria-label="Pictogram: 100 bowls, each representing 52 pounds of food, for 5,200 pounds donated"></div>
         <figcaption class="axis-note">Source: Second Harvest records, 2023 to present.</figcaption>
       </figure>
 
@@ -1369,6 +1411,7 @@ p { margin: 0; }
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
 <script>
 /* ==========================================================================
    SITE SETTINGS: fill these in and every button and link on the site updates.
@@ -1415,10 +1458,12 @@ const SITE = {
     });
     closeMenu(false);
     if (!first) {
+      if (window.lenis) window.lenis.scrollTo(0, { immediate: true, force: true });
       window.scrollTo({ top: 0, behavior: "instant" });
       active.focus({ preventScroll: true });
     }
     revealIn(active);
+    if (window.homeHero) { if (route === "") window.homeHero.enter(first); else window.homeHero.leave(); }
   }
   window.addEventListener("hashchange", () => {
     if (location.hash.startsWith("#/") || location.hash === "" ) show(false);
@@ -1430,12 +1475,14 @@ const SITE = {
   function openMenu() {
     menu.classList.add("is-open"); openBtn.setAttribute("aria-expanded", "true");
     document.body.style.overflow = "hidden";
+    if (window.lenis) window.lenis.stop();
     menu.querySelector("[data-close-menu]").focus();
   }
   function closeMenu(restoreFocus = true) {
     if (!menu.classList.contains("is-open")) return;
     menu.classList.remove("is-open"); openBtn.setAttribute("aria-expanded", "false");
     document.body.style.overflow = "";
+    if (window.lenis) window.lenis.start();
     if (restoreFocus) openBtn.focus();
   }
   openBtn.addEventListener("click", openMenu);
@@ -1482,45 +1529,117 @@ const SITE = {
     setTimeout(() => document.getElementById("apply").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }), 50);
   }));
 
-  /* --- Hero slideshow: slides every 4s, loops, pauses on hover/focus ------ */
+  /* --- Home hero: photo deck shuffle + plane gliding a growth-graph route --- */
   (function () {
-    const show = document.querySelector(".slideshow");
-    if (!show) return;
-    const track = show.querySelector(".slide-track");
-    const slides = [...track.children];
-    const n = slides.length;
-    const dotsWrap = show.querySelector(".slide-dots");
-    const pauseBtn = show.querySelector(".slide-pause");
-    track.appendChild(slides[0].cloneNode(true)).setAttribute("aria-hidden", "true");
-    let i = 0, timer = null, paused = reduceMotion, hovering = false;
-    const dots = slides.map((_, k) => {
-      const d = document.createElement("button");
-      d.type = "button"; d.className = "slide-dot"; d.setAttribute("aria-label", "Show photo " + (k + 1));
-      d.addEventListener("click", () => { go(k); restart(); });
-      dotsWrap.appendChild(d); return d;
-    });
-    function paint() { dots.forEach((d, k) => d.setAttribute("aria-current", k === i % n)); }
-    function go(k) { i = k; track.classList.remove("no-anim"); track.style.transform = "translateX(" + (-100 * i) + "%)"; paint(); }
-    track.addEventListener("transitionend", () => {
-      if (i === n) { track.classList.add("no-anim"); i = 0; track.style.transform = "translateX(0)"; paint(); }
-    });
-    function next() { if (document.hidden || !pages.find(p => p.dataset.route === "").classList.contains("is-active")) return; go(i + 1); }
-    function restart() { clearInterval(timer); timer = null; if (!paused && !hovering) timer = setInterval(next, 4000); }
-    function setPaused(v) {
-      paused = v;
-      pauseBtn.setAttribute("aria-label", v ? "Play slideshow" : "Pause slideshow");
-      pauseBtn.querySelector("use").setAttribute("href", v ? "#i-play" : "#i-pause");
-      restart();
+    const home = pages.find(p => p.dataset.route === "");
+    const onHome = () => home.classList.contains("is-active") && !document.hidden;
+    const cards = [...document.querySelectorAll(".deck")];
+    if (!reduceMotion && cards.length > 1) setInterval(() => {
+      if (!onHome()) return;
+      const front = cards.find(c => c.dataset.pos === "0");
+      front.classList.add("leaving");
+      setTimeout(() => {
+        cards.forEach(c => { if (c !== front) c.dataset.pos = String(+c.dataset.pos - 1); });
+        front.dataset.pos = String(cards.length - 1);
+        front.classList.remove("leaving");
+      }, 650);
+    }, 4200);
+
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.getElementById("flight"), trail = document.getElementById("trailPath"),
+          reveal = document.getElementById("revealPath"), plane = document.getElementById("plane"),
+          trailG = document.getElementById("trailG"), marksG = document.getElementById("flightMarks"), grid = document.getElementById("flightGrid");
+    const ROUTES = {
+      wide: { box: "0 0 1200 700", base: 700, d: "M-80 610 C 150 545, 340 665, 560 590 S 760 360, 980 300 S 1200 255, 1320 250", at: [.2, .4, .6, .8] },
+      tall: { box: "0 0 400 900", base: 900, d: "M-40 595 C 70 555, 170 610, 270 550 S 380 485, 460 470", at: [.4, .7] }
+    };
+    let L = 0, raf = 0, timer = 0, marks = [], ang = null, flying = false;
+    const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+    function layout() {
+      const r = window.matchMedia("(max-width: 900px)").matches ? ROUTES.tall : ROUTES.wide;
+      svg.setAttribute("viewBox", r.box);
+      trail.setAttribute("d", r.d); reveal.setAttribute("d", r.d);
+      L = trail.getTotalLength();
+      reveal.style.strokeDasharray = L;
+      grid.innerHTML = "";
+      [175, 350, 525].forEach(y => grid.appendChild(el("line", { x1: -200, x2: 1400, y1: y, y2: y })));
+      marksG.innerHTML = "";
+      marks = r.at.map(f => {
+        const pt = trail.getPointAtLength(f * L), g = el("g", { class: "mark" }), inner = el("g", {});
+        g.appendChild(el("line", { class: "drop", x1: pt.x, x2: pt.x, y1: pt.y + 12, y2: r.base }));
+        inner.appendChild(el("circle", { class: "halo", cx: pt.x, cy: pt.y, r: 12 }));
+        inner.appendChild(el("circle", { class: "dot", cx: pt.x, cy: pt.y, r: 5 }));
+        g.appendChild(inner); g.dataset.at = f; marksG.appendChild(g);
+        return g;
+      });
     }
-    pauseBtn.addEventListener("click", () => setPaused(!paused));
-    show.addEventListener("mouseenter", () => { hovering = true; restart(); });
-    show.addEventListener("mouseleave", () => { hovering = false; restart(); });
-    show.addEventListener("focusin", () => { hovering = true; restart(); });
-    show.addEventListener("focusout", () => { hovering = false; restart(); });
-    paint(); setPaused(paused);
+    function tangent(len) {
+      const a = trail.getPointAtLength(Math.max(0, len - 10)), b = trail.getPointAtLength(Math.min(L, len + 10));
+      return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    }
+    function draw(p, smooth) {
+      const len = p * L, pt = trail.getPointAtLength(len), target = tangent(len);
+      reveal.style.strokeDashoffset = L * (1 - p);
+      if (ang === null || !smooth) ang = target;
+      else ang += ((((target - ang + 540) % 360) - 180)) * 0.08;
+      const bob = Math.sin(p * Math.PI * 3) * 2, sc = 0.9 + Math.sin(p * Math.PI) * 0.15;
+      plane.setAttribute("transform", `translate(${pt.x} ${pt.y + bob}) rotate(${ang}) scale(${sc})`);
+      plane.style.opacity = Math.max(0, Math.min(1, p / 0.07, (1 - p) / 0.1)).toFixed(3);
+      marks.forEach(g => g.classList.toggle("on", p >= +g.dataset.at));
+    }
+    const ease = k => -(Math.cos(Math.PI * k) - 1) / 2;
+    function fly(delay) {
+      cancelAnimationFrame(raf); clearTimeout(timer); flying = true;
+      trailG.classList.remove("fade"); ang = null; draw(0, false); plane.style.opacity = 0;
+      timer = setTimeout(() => {
+        let t0 = null; const dur = 3600;
+        const step = t => {
+          t0 = t0 || t; const k = Math.min(1, (t - t0) / dur);
+          draw(ease(k), true);
+          if (k < 1) { raf = requestAnimationFrame(step); return; }
+          timer = setTimeout(() => {
+            if (!onHome()) { flying = false; return; }
+            trailG.classList.add("fade");
+            timer = setTimeout(() => fly(0), 1000);
+          }, 9000);
+        };
+        raf = requestAnimationFrame(step);
+      }, delay);
+    }
+    layout();
+    if (reduceMotion) { draw(1, false); plane.style.opacity = 0; }
+    window.addEventListener("resize", () => { layout(); if (reduceMotion || !flying) { draw(1, false); plane.style.opacity = 0; } });
+    window.homeHero = {
+      enter(first) { if (!reduceMotion && (first || !flying)) fly(first ? 300 : 150); },
+      leave() { cancelAnimationFrame(raf); clearTimeout(timer); flying = false; }
+    };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && onHome() && !flying && !reduceMotion) fly(200); });
   })();
 
-  /* --- Pictogram: 100 bowls x 46 lbs -------------------------------------- */
+  /* --- Smooth, eased scrolling (skipped for reduced motion) --------------- */
+  if (window.Lenis && !reduceMotion) {
+    const lenis = window.lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, smoothWheel: true });
+    const tick = t => { lenis.raf(t); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+
+  /* --- Numbers count up the first time they scroll into view --------------- */
+  (function () {
+    const nums = [...document.querySelectorAll(".stat-num")].filter(n => /\d/.test(n.textContent));
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
+    const run = n => {
+      const txt = n.textContent.trim(), m = txt.match(/^([^\d]*)([\d,]+)(.*)$/);
+      if (!m) return;
+      const to = +m[2].replace(/,/g, ""), fmt = v => m[1] + v.toLocaleString("en-US") + m[3];
+      let t0 = null;
+      const step = t => { t0 = t0 || t; const k = Math.min(1, (t - t0) / 1200); n.textContent = k < 1 ? m[1] + Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString("en-US") : fmt(to); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); run(e.target); } }), { threshold: 0.6 });
+    nums.forEach(n => io.observe(n));
+  })();
+
+  /* --- Pictogram: 100 bowls x 52 lbs -------------------------------------- */
   const pic = document.getElementById("pictogram");
   for (let i = 0; i < 100; i++) {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
