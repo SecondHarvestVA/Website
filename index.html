@@ -208,7 +208,7 @@ p { margin: 0; }
 .flight { will-change: transform; }
 .flight-plane { position: absolute; left: 0; top: 0; z-index: -1; width: 46px; height: 35px; margin: -17.5px 0 0 -23px; opacity: 0; pointer-events: none; }
 .flight-plane svg { width: 100%; height: 100%; fill: var(--cream); display: block; }
-.flight .tdot { fill: rgba(255,253,248,.62); opacity: 0; transition: opacity .25s linear; }
+.flight .tdot { fill: rgba(255,253,248,.62); opacity: 0; transition: opacity .35s ease-out; }
 .flight .tdot.on { opacity: 1; }
 .flight .trail-g { transition: opacity .9s ease; }
 .flight .trail-g.fade { opacity: 0; }
@@ -1612,22 +1612,45 @@ const SITE = {
       const q = at(p), a = at(p - 0.012), b = at(p + 0.012);
       const target = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
       const dt = t && lastT ? Math.min(64, t - lastT) : 16; lastT = t || 0;
-      if (ang === null) ang = target; else ang += ((((target - ang + 540) % 360) - 180)) * (1 - Math.exp(-dt / 110));
+      if (ang === null) ang = target; else ang += ((((target - ang + 540) % 360) - 180)) * (1 - Math.exp(-dt / 70));
       const bob = Math.sin(p * Math.PI * 3) * 2, sc = 0.9 + Math.sin(p * Math.PI) * 0.14;
       const x = map.x + q.x * map.s, y = map.y + (q.y + bob) * map.s;
-      plane.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${ang.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+      plane.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${ang.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
       plane.style.opacity = Math.max(0, Math.min(1, p / 0.07, (1 - p) / 0.1)).toFixed(3);
       setTrail(p);
     }
-    const ease = k => -(Math.cos(Math.PI * k) - 1) / 2;
+    /* Speed curve: quick takeoff, eases off as it passes each data point, then bursts
+       ahead between them, and glides out at the end. Built as a time -> progress table. */
+    let timeline = [], dur = 2600;
+    function buildTimeline() {
+      const at = (window.matchMedia("(max-width: 900px)").matches ? ROUTES.tall : ROUTES.wide).at;
+      const speed = p => {
+        let v = 1.35;
+        at.forEach(f => { v -= 0.95 * Math.exp(-Math.pow((p - f) / 0.05, 2)); });
+        v *= 0.45 + 0.55 * Math.min(1, p / 0.12);            // takeoff
+        v *= 0.4 + 0.6 * Math.min(1, (1 - p) / 0.14);        // glide out
+        return Math.max(0.22, v);
+      };
+      const S = 800, tAt = [0];
+      for (let i = 1; i <= S; i++) { const p = (i - .5) / S; tAt.push(tAt[i - 1] + 1 / (S * speed(p))); }
+      const total = tAt[S];
+      timeline = tAt.map(t => t / total);                     // fraction of time at progress i/S
+      dur = Math.round(total * 1700);                          // ~2.8s total
+    }
+    function progressAt(k) {
+      let lo = 0, hi = timeline.length - 1;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (timeline[m] < k) lo = m; else hi = m; }
+      const a = timeline[lo], b = timeline[hi], f = b > a ? (k - a) / (b - a) : 0;
+      return (lo + f) / (timeline.length - 1);
+    }
     function fly(delay) {
       cancelAnimationFrame(raf); clearTimeout(timer); flying = true;
       trailG.classList.remove("fade"); ang = null; lastT = 0; setTrail(0); plane.style.opacity = 0;
       timer = setTimeout(() => {
-        let t0 = null; const dur = 3600;
+        let t0 = null; if (!timeline.length) buildTimeline();
         const step = t => {
           t0 = t0 || t; const k = Math.min(1, (t - t0) / dur);
-          draw(ease(k), t);
+          draw(progressAt(k), t);
           if (k < 1) { raf = requestAnimationFrame(step); return; }
           raf = 0;
           timer = setTimeout(() => {
@@ -1642,8 +1665,9 @@ const SITE = {
     const settle = () => { setTrail(1); plane.style.opacity = 0; };
     layout();
     if (reduceMotion) settle();
+    buildTimeline();
     let rz = 0;
-    window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (reduceMotion || !flying) settle(); else setTrail(1); }, 120); });
+    window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { layout(); buildTimeline(); if (reduceMotion || !flying) settle(); else setTrail(1); }, 120); });
 
     // Start the opening only once fonts and the front photo are ready, so nothing swaps or pops mid-animation
     const root = document.documentElement, front = document.querySelector('.deck[data-pos="0"] img');
