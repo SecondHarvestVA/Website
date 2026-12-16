@@ -205,10 +205,11 @@ p { margin: 0; }
   border-radius: var(--radius-lg); color: #fff; overflow: hidden; overflow: clip; isolation: isolate;
 }
 .flight { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
-.flight .trail { fill: none; stroke: rgba(255,253,248,.6); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: .5 13; vector-effect: non-scaling-stroke; }
-.flight .reveal-path { fill: none; stroke: #fff; stroke-width: 40; }
-.flight .plane { opacity: 0; }
-.flight .plane path { fill: var(--cream); }
+.flight { will-change: transform; }
+.flight-plane { position: absolute; left: 0; top: 0; z-index: -1; width: 46px; height: 35px; margin: -17.5px 0 0 -23px; opacity: 0; pointer-events: none; }
+.flight-plane svg { width: 100%; height: 100%; fill: var(--cream); display: block; }
+.flight .tdot { fill: rgba(255,253,248,.62); opacity: 0; transition: opacity .25s linear; }
+.flight .tdot.on { opacity: 1; }
 .flight .trail-g { transition: opacity .9s ease; }
 .flight .trail-g.fade { opacity: 0; }
 .flight .grid line { stroke: rgba(255,253,248,.06); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -269,22 +270,27 @@ p { margin: 0; }
 @keyframes bob { 50% { translate: 0 -12px; } }
 
 /* Load-in sequence (first visit to the home page) */
-.mh-intro .mh-eyebrow, .mh-intro .mh-ln, .mh-intro .mh-sub, .mh-intro .mh-cta { opacity: 0; animation: rise .9s var(--ease) forwards; }
-.mh-intro .mh-eyebrow { animation-delay: .15s; }
-.mh-intro .mh-ln:nth-child(1) { animation-delay: .28s; }
-.mh-intro .mh-ln:nth-child(2) { animation-delay: .43s; }
-.mh-intro .mh-sub { animation-delay: .75s; }
-.mh-intro .mh-cta { animation-delay: .9s; }
-@keyframes rise { from { opacity: 0; transform: translateY(40px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-.mh-intro .badges i { transform: scale(0); animation: pop .5s cubic-bezier(.3,1.6,.5,1) forwards; }
-.mh-intro .badges i:nth-child(1) { animation-delay: .8s; } .mh-intro .badges i:nth-child(2) { animation-delay: .9s; } .mh-intro .badges i:nth-child(3) { animation-delay: 1s; }
-@keyframes pop { to { transform: scale(1); } }
-.mh-intro .deck { animation: deal 1s var(--ease) both; }
-.mh-intro .deck[data-pos="2"] { animation-delay: .55s; } .mh-intro .deck[data-pos="1"] { animation-delay: .7s; } .mh-intro .deck[data-pos="0"] { animation-delay: .85s; }
-@keyframes deal { from { opacity: 0; transform: translate(140px, -40%) rotate(16deg); } }
-.mh-intro .pass, .mh-intro .logo-float { opacity: 0; scale: .6; animation: popin .6s cubic-bezier(.3,1.5,.5,1) forwards, bob 6s ease-in-out 1.8s infinite; }
-.mh-intro .pass.p2 { animation-delay: 1.25s, 1.8s; } .mh-intro .pass.p1 { animation-delay: 1.4s, 1.8s; } .mh-intro .logo-float { animation-delay: 1.55s, 1.8s; }
-@keyframes popin { to { opacity: 1; scale: 1; } }
+/* Hidden until fonts and the first photo are ready, then everything plays in one smooth pass */
+.mh-intro .mh-eyebrow, .mh-intro .mh-ln, .mh-intro .mh-sub, .mh-intro .mh-cta, .mh-intro .deck, .mh-intro .pass, .mh-intro .logo-float, .mh-intro .badges i { opacity: 0; }
+.mh-intro.mh-go .mh-eyebrow, .mh-intro.mh-go .mh-ln, .mh-intro.mh-go .mh-sub, .mh-intro.mh-go .mh-cta { animation: rise 1.1s cubic-bezier(.16,1,.3,1) both; }
+.mh-intro.mh-go .mh-eyebrow { animation-delay: 0s; }
+.mh-intro.mh-go .mh-ln:nth-child(1) { animation-delay: .1s; }
+.mh-intro.mh-go .mh-ln:nth-child(2) { animation-delay: .2s; }
+.mh-intro.mh-go .mh-sub { animation-delay: .38s; }
+.mh-intro.mh-go .mh-cta { animation-delay: .48s; }
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 28px, 0); } to { opacity: 1; transform: none; } }
+.mh-intro.mh-go .badges i { animation: pop .7s cubic-bezier(.34,1.56,.64,1) both; }
+.mh-intro.mh-go .badges i:nth-child(1) { animation-delay: .5s; } .mh-intro.mh-go .badges i:nth-child(2) { animation-delay: .58s; } .mh-intro.mh-go .badges i:nth-child(3) { animation-delay: .66s; }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+.mh-intro.mh-go .deck { animation: deal 1.1s cubic-bezier(.16,1,.3,1) both; }
+.mh-intro.mh-go .deck[data-pos="2"] { animation-delay: .25s; } .mh-intro.mh-go .deck[data-pos="1"] { animation-delay: .35s; } .mh-intro.mh-go .deck[data-pos="0"] { animation-delay: .45s; }
+.mh-intro.mh-go .deck[data-pos="3"], .mh-intro.mh-go .deck[data-pos="4"], .mh-intro.mh-go .deck[data-pos="5"] { animation: none; }
+@keyframes deal { from { opacity: 0; transform: translate3d(90px, -42%, 0) rotate(12deg); } to { opacity: var(--o, 1); } }
+.deck[data-pos="1"] { --o: .92; } .deck[data-pos="2"] { --o: .7; }
+.mh-intro.mh-go .pass, .mh-intro.mh-go .logo-float { animation: popin .8s cubic-bezier(.34,1.56,.64,1) both; }
+.mh-intro.mh-go .pass.p2 { animation-delay: .75s; } .mh-intro.mh-go .pass.p1 { animation-delay: .85s; } .mh-intro.mh-go .logo-float { animation-delay: .95s; }
+@keyframes popin { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
+.deck, .pass, .logo-float, .flight-plane { will-change: transform; backface-visibility: hidden; }
 
 @media (max-width: 900px) {
   .mh-hero { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 44px; padding-bottom: 72px; }
@@ -301,8 +307,8 @@ p { margin: 0; }
   .deck[data-pos="1"] { transform: translate(-56%, -63%) rotate(-4deg); }
   .deck[data-pos="2"], .deck[data-pos="3"], .deck[data-pos="4"], .deck[data-pos="5"] { transform: translate(-60%, -69%) rotate(-8deg); }
   .deck.leaving { transform: translate(10%, -40%) rotate(14deg) !important; }
-  .mh-intro .deck { animation-name: deal-m; }
-  @keyframes deal-m { from { opacity: 0; transform: translate(10%, -40%) rotate(14deg); } }
+  .mh-intro.mh-go .deck { animation-name: deal-m; }
+  @keyframes deal-m { from { opacity: 0; transform: translate3d(0, -44%, 0) rotate(10deg); } to { opacity: var(--o, 1); } }
   .pass.p2, .logo-float { display: none; }
   .pass.p1 { left: 10%; right: 10%; bottom: 0; rotate: -2deg; }
   .pass.p1 .main { flex: 1; min-width: 0; }
@@ -633,7 +639,7 @@ html.lenis, html.lenis body { height: auto; }
 </style>
 </head>
 <body>
-<script>document.documentElement.classList.add("js");if(/^#?\/?$/.test(location.hash))document.documentElement.classList.add("mh-intro");setTimeout(function(){document.documentElement.classList.remove("mh-intro")},2900);</script>
+<script>document.documentElement.classList.add("js");if(/^#?\/?$/.test(location.hash))document.documentElement.classList.add("mh-intro");</script>
 
 <!-- Icon sprite (Lucide-style strokes) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -721,11 +727,10 @@ html.lenis, html.lenis body { height: auto; }
 
   <div class="hero grain">
     <svg class="flight" id="flight" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><mask id="trailMask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1800" height="1400"><path class="reveal-path" id="revealPath"/></mask></defs>
       <g class="grid" id="flightGrid"></g>
-      <g class="trail-g" id="trailG"><path class="trail" id="trailPath" mask="url(#trailMask)"/><g id="flightMarks"></g></g>
-      <g class="plane" id="plane"><path d="M16 0 L-4 -3.2 L-9 -14 L-13.5 -14 L-10 -3.2 L-17 -2.4 L-20 -8 L-22.5 -8 L-20.5 0 L-22.5 8 L-20 8 L-17 2.4 L-10 3.2 L-13.5 14 L-9 14 L-4 3.2 Z"/></g>
+      <g class="trail-g" id="trailG"><g id="trailDots"></g><g id="flightMarks"></g></g>
     </svg>
+    <div class="flight-plane" id="plane" aria-hidden="true"><svg viewBox="-24 -16 42 32"><path d="M16 0 L-4 -3.2 L-9 -14 L-13.5 -14 L-10 -3.2 L-17 -2.4 L-20 -8 L-22.5 -8 L-20.5 0 L-22.5 8 L-20 8 L-17 2.4 L-10 3.2 L-13.5 14 L-9 14 L-4 3.2 Z"/></svg></div>
     <div class="mh-hero">
       <div>
         <p class="mh-eyebrow">Youth-led &middot; Aldie, Virginia</p>
@@ -1554,57 +1559,77 @@ const SITE = {
     }, 4200);
 
     const NS = "http://www.w3.org/2000/svg";
-    const svg = document.getElementById("flight"), trail = document.getElementById("trailPath"),
-          reveal = document.getElementById("revealPath"), plane = document.getElementById("plane"),
-          trailG = document.getElementById("trailG"), marksG = document.getElementById("flightMarks"), grid = document.getElementById("flightGrid");
+    const hero = document.querySelector(".hero"), svg = document.getElementById("flight"), plane = document.getElementById("plane"),
+          trailG = document.getElementById("trailG"), dotsG = document.getElementById("trailDots"),
+          marksG = document.getElementById("flightMarks"), grid = document.getElementById("flightGrid");
     const ROUTES = {
       wide: { box: "0 0 1200 700", base: 700, d: "M-80 610 C 150 545, 340 665, 560 590 S 760 360, 980 300 S 1200 255, 1320 250", at: [.2, .4, .6, .8] },
       tall: { box: "0 0 400 900", base: 900, d: "M-40 595 C 70 555, 170 610, 270 550 S 380 485, 460 470", at: [.4, .7] }
     };
-    let L = 0, raf = 0, timer = 0, marks = [], ang = null, flying = false;
+    const N = 600;               // pre-sampled points along the route, so each frame is a cheap lookup
+    let pts = [], dots = [], marks = [], raf = 0, timer = 0, ang = null, lastT = 0, flying = false, map = { s: 1, x: 0, y: 0 }, lit = 0;
     const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
     function layout() {
       const r = window.matchMedia("(max-width: 900px)").matches ? ROUTES.tall : ROUTES.wide;
       svg.setAttribute("viewBox", r.box);
-      trail.setAttribute("d", r.d); reveal.setAttribute("d", r.d);
-      L = trail.getTotalLength();
-      reveal.style.strokeDasharray = L;
+      const path = el("path", { d: r.d }); svg.appendChild(path);
+      const L = path.getTotalLength();
+      pts = Array.from({ length: N + 1 }, (_, i) => { const q = path.getPointAtLength(L * i / N); return { x: q.x, y: q.y }; });
+      path.remove();
       grid.innerHTML = "";
       [175, 350, 525].forEach(y => grid.appendChild(el("line", { x1: -200, x2: 1400, y1: y, y2: y })));
+      dotsG.innerHTML = "";
+      const gap = 13, count = Math.floor(L / gap);
+      dots = Array.from({ length: count }, (_, i) => {
+        const q = pts[Math.round((i * gap / L) * N)], c = el("circle", { class: "tdot", cx: q.x, cy: q.y, r: 1.9 });
+        dotsG.appendChild(c); return c;
+      });
       marksG.innerHTML = "";
       marks = r.at.map(f => {
-        const pt = trail.getPointAtLength(f * L), g = el("g", { class: "mark" }), inner = el("g", {});
-        g.appendChild(el("line", { class: "drop", x1: pt.x, x2: pt.x, y1: pt.y + 12, y2: r.base }));
-        inner.appendChild(el("circle", { class: "halo", cx: pt.x, cy: pt.y, r: 12 }));
-        inner.appendChild(el("circle", { class: "dot", cx: pt.x, cy: pt.y, r: 5 }));
+        const q = pts[Math.round(f * N)], g = el("g", { class: "mark" }), inner = el("g", {});
+        g.appendChild(el("line", { class: "drop", x1: q.x, x2: q.x, y1: q.y + 12, y2: r.base }));
+        inner.appendChild(el("circle", { class: "halo", cx: q.x, cy: q.y, r: 12 }));
+        inner.appendChild(el("circle", { class: "dot", cx: q.x, cy: q.y, r: 5 }));
         g.appendChild(inner); g.dataset.at = f; marksG.appendChild(g);
         return g;
       });
+      // viewBox units -> pixels inside the hero card (for the HTML plane)
+      const m = svg.getScreenCTM(), hb = hero.getBoundingClientRect();
+      map = m ? { s: m.a, x: m.e - hb.left, y: m.f - hb.top } : map;
+      plane.style.width = (40 * map.s) + "px"; plane.style.height = (30 * map.s) + "px";
+      plane.style.margin = `${-15 * map.s}px 0 0 ${-20 * map.s}px`;
+      lit = 0;
     }
-    function tangent(len) {
-      const a = trail.getPointAtLength(Math.max(0, len - 10)), b = trail.getPointAtLength(Math.min(L, len + 10));
-      return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-    }
-    function draw(p, smooth) {
-      const len = p * L, pt = trail.getPointAtLength(len), target = tangent(len);
-      reveal.style.strokeDashoffset = L * (1 - p);
-      if (ang === null || !smooth) ang = target;
-      else ang += ((((target - ang + 540) % 360) - 180)) * 0.08;
-      const bob = Math.sin(p * Math.PI * 3) * 2, sc = 0.9 + Math.sin(p * Math.PI) * 0.15;
-      plane.setAttribute("transform", `translate(${pt.x} ${pt.y + bob}) rotate(${ang}) scale(${sc})`);
-      plane.style.opacity = Math.max(0, Math.min(1, p / 0.07, (1 - p) / 0.1)).toFixed(3);
+    const at = p => { const f = Math.max(0, Math.min(1, p)) * N, i = Math.floor(f), k = f - i, a = pts[i], b = pts[Math.min(N, i + 1)]; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; };
+    function setTrail(p) {
+      const want = Math.round(p * dots.length);
+      if (want > lit) for (let i = lit; i < want; i++) dots[i].classList.add("on");
+      else if (want < lit) for (let i = want; i < lit; i++) dots[i].classList.remove("on");
+      lit = want;
       marks.forEach(g => g.classList.toggle("on", p >= +g.dataset.at));
+    }
+    function draw(p, t) {
+      const q = at(p), a = at(p - 0.012), b = at(p + 0.012);
+      const target = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+      const dt = t && lastT ? Math.min(64, t - lastT) : 16; lastT = t || 0;
+      if (ang === null) ang = target; else ang += ((((target - ang + 540) % 360) - 180)) * (1 - Math.exp(-dt / 110));
+      const bob = Math.sin(p * Math.PI * 3) * 2, sc = 0.9 + Math.sin(p * Math.PI) * 0.14;
+      const x = map.x + q.x * map.s, y = map.y + (q.y + bob) * map.s;
+      plane.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${ang.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+      plane.style.opacity = Math.max(0, Math.min(1, p / 0.07, (1 - p) / 0.1)).toFixed(3);
+      setTrail(p);
     }
     const ease = k => -(Math.cos(Math.PI * k) - 1) / 2;
     function fly(delay) {
       cancelAnimationFrame(raf); clearTimeout(timer); flying = true;
-      trailG.classList.remove("fade"); ang = null; draw(0, false); plane.style.opacity = 0;
+      trailG.classList.remove("fade"); ang = null; lastT = 0; setTrail(0); plane.style.opacity = 0;
       timer = setTimeout(() => {
         let t0 = null; const dur = 3600;
         const step = t => {
           t0 = t0 || t; const k = Math.min(1, (t - t0) / dur);
-          draw(ease(k), true);
+          draw(ease(k), t);
           if (k < 1) { raf = requestAnimationFrame(step); return; }
+          raf = 0;
           timer = setTimeout(() => {
             if (!onHome()) { flying = false; return; }
             trailG.classList.add("fade");
@@ -1614,12 +1639,29 @@ const SITE = {
         raf = requestAnimationFrame(step);
       }, delay);
     }
+    const settle = () => { setTrail(1); plane.style.opacity = 0; };
     layout();
-    if (reduceMotion) { draw(1, false); plane.style.opacity = 0; }
-    window.addEventListener("resize", () => { layout(); if (reduceMotion || !flying) { draw(1, false); plane.style.opacity = 0; } });
+    if (reduceMotion) settle();
+    let rz = 0;
+    window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (reduceMotion || !flying) settle(); else setTrail(1); }, 120); });
+
+    // Start the opening only once fonts and the front photo are ready, so nothing swaps or pops mid-animation
+    const root = document.documentElement, front = document.querySelector('.deck[data-pos="0"] img');
+    const ready = Promise.race([
+      Promise.all([document.fonts ? document.fonts.ready : null, front && front.decode ? front.decode().catch(() => {}) : null]),
+      new Promise(r => setTimeout(r, 1400))
+    ]);
+    let started = false;
+    const start = () => ready.then(() => requestAnimationFrame(() => {
+      if (started) return; started = true;
+      layout();
+      root.classList.add("mh-go");
+      setTimeout(() => root.classList.remove("mh-intro", "mh-go"), 2200);
+      if (!reduceMotion) fly(450);
+    }));
     window.homeHero = {
-      enter(first) { if (!reduceMotion && (first || !flying)) fly(first ? 300 : 150); },
-      leave() { cancelAnimationFrame(raf); clearTimeout(timer); flying = false; }
+      enter(first) { if (first || !started) { start(); return; } if (!reduceMotion && !flying) { layout(); fly(150); } },
+      leave() { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); flying = false; }
     };
     document.addEventListener("visibilitychange", () => { if (!document.hidden && onHome() && !flying && !reduceMotion) fly(200); });
   })();
