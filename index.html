@@ -1625,9 +1625,8 @@ const SITE = {
     let timeline = [], dur = 2600;
     function buildTimeline() {
       const at = (window.matchMedia("(max-width: 900px)").matches ? ROUTES.tall : ROUTES.wide).at;
-      // Cinematic speed ramp (like an editor's speed graph): slow-motion takeoff,
-      // whip through the dip, slow-motion hang as it crests, then rocket out.
-      const keys = [[0, .75], [.1, .78], [.3, 1.35], [.44, 1.35], [.58, .8], [.68, .8], [.84, 1.45], [1, 1.5]];
+      // Speed graph: one key pair = steady, linear speed. Add keys [progress, speed] to ramp it.
+      const keys = [[0, 1], [1, 1]];                         // constant speed (linear)
       const sm = t => t * t * (3 - 2 * t);
       const speed = p => {
         for (let i = 1; i < keys.length; i++) if (p <= keys[i][0]) {
@@ -1640,7 +1639,7 @@ const SITE = {
       for (let i = 1; i <= S; i++) { const p = (i - .5) / S; tAt.push(tAt[i - 1] + 1 / (S * speed(p))); }
       const total = tAt[S];
       timeline = tAt.map(t => t / total);                     // fraction of time at progress i/S
-      dur = Math.round(total * 2500);                          // ~2.7s total
+      dur = Math.round(total * 2000);                          // 2s per flight
     }
     function progressAt(k) {
       let lo = 0, hi = timeline.length - 1;
