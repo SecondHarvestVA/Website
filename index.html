@@ -1627,7 +1627,7 @@ const SITE = {
       const at = (window.matchMedia("(max-width: 900px)").matches ? ROUTES.tall : ROUTES.wide).at;
       // Cinematic speed ramp (like an editor's speed graph): slow-motion takeoff,
       // whip through the dip, slow-motion hang as it crests, then rocket out.
-      const keys = [[0, .32], [.1, .34], [.3, 2.1], [.44, 2.1], [.58, .34], [.68, .34], [.84, 2.5], [1, 2.6]];
+      const keys = [[0, .75], [.1, .78], [.3, 1.35], [.44, 1.35], [.58, .8], [.68, .8], [.84, 1.45], [1, 1.5]];
       const sm = t => t * t * (3 - 2 * t);
       const speed = p => {
         for (let i = 1; i < keys.length; i++) if (p <= keys[i][0]) {
@@ -1640,7 +1640,7 @@ const SITE = {
       for (let i = 1; i <= S; i++) { const p = (i - .5) / S; tAt.push(tAt[i - 1] + 1 / (S * speed(p))); }
       const total = tAt[S];
       timeline = tAt.map(t => t / total);                     // fraction of time at progress i/S
-      dur = Math.round(total * 2400);                          // ~3s total
+      dur = Math.round(total * 2500);                          // ~2.7s total
     }
     function progressAt(k) {
       let lo = 0, hi = timeline.length - 1;
