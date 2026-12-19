@@ -517,6 +517,8 @@ html.lenis, html.lenis body { height: auto; }
 .fact { border-top: 3px solid var(--ink); padding-top: 18px; }
 .fact .stat-num { font-size: clamp(2rem, 3.4vw, 2.8rem); }
 .fact p { color: var(--ink-2); margin-top: 8px; }
+.fact .src { display: inline-block; margin-top: 8px; font-size: .82rem; font-weight: 600; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(43,51,22,.3); }
+.fact .src:hover { color: var(--crust); }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
 .steps li {
   counter-increment: s; display: grid; grid-template-columns: auto 1fr; gap: 6px 22px;
@@ -539,8 +541,8 @@ html.lenis, html.lenis body { height: auto; }
 .viz-head p { color: var(--ink-2); max-width: 52ch; }
 .viz-key { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; color: var(--ink-2); }
 .viz-key .bowl { width: 20px; height: 20px; color: var(--sage-deep); }
-.pictogram { display: grid; grid-template-columns: repeat(20, 1fr); gap: clamp(3px, .6vw, 8px); }
-@media (max-width: 640px) { .pictogram { grid-template-columns: repeat(10, 1fr); } }
+.pictogram { display: grid; grid-template-columns: repeat(13, 1fr); max-width: 760px; gap: clamp(3px, .6vw, 8px); }
+
 .pictogram .bowl { width: 100%; height: auto; aspect-ratio: 1; color: var(--sage-deep); opacity: 0; transform: translateY(6px) scale(.8); transition: opacity .35s var(--ease), transform .35s var(--ease); }
 .pictogram.in .bowl { opacity: 1; transform: none; }
 .pictogram .bowl:hover { color: var(--crust); }
@@ -708,7 +710,7 @@ html.lenis, html.lenis body { height: auto; }
     </a>
     <div class="nav-secondary">
       <a class="text-link hide-md" href="#/contact">Contact</a>
-      <a class="icon-btn hide-md" data-site="instagram" href="#/news" target="_blank" rel="noopener" aria-label="Second Harvest on Instagram"><svg class="icon"><use href="#i-instagram"/></svg></a>
+      <a class="icon-btn hide-md" data-site="instagram" href="https://www.instagram.com/secondharvestorg/" target="_blank" rel="noopener" aria-label="Second Harvest on Instagram"><svg class="icon"><use href="#i-instagram"/></svg></a>
       <a class="btn btn-primary" href="#/start-a-chapter">Start a chapter</a>
       <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg class="icon"><use href="#i-menu"/></svg></button>
     </div>
@@ -732,8 +734,8 @@ html.lenis, html.lenis body { height: auto; }
     </ol>
   </nav>
   <div class="menu-foot">
-    <a data-site="email" href="#/contact"><svg class="icon"><use href="#i-mail"/></svg><span data-site-text="email">Email us</span></a>
-    <a data-site="instagram" href="#/news" target="_blank" rel="noopener"><svg class="icon"><use href="#i-instagram"/></svg>Instagram</a>
+    <a data-site="email" href="mailto:secondharvest.va@gmail.com"><svg class="icon"><use href="#i-mail"/></svg><span data-site-text="email">Email us</span></a>
+    <a data-site="instagram" href="https://www.instagram.com/secondharvestorg/" target="_blank" rel="noopener"><svg class="icon"><use href="#i-instagram"/></svg>Instagram</a>
     <span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Aldie &middot; Loudoun County, VA</span>
   </div>
 </div>
@@ -882,7 +884,7 @@ html.lenis, html.lenis body { height: auto; }
             <div class="apply-aside grain">
               <p class="h-md" style="font-family:var(--font-display);font-weight:700">Ready to lead?</p>
               <p style="margin-top:10px">The application takes about 10 minutes. We'll follow up by email with next steps.</p>
-              <a class="btn btn-primary" data-site="chapterForm" href="#/contact" target="_blank" rel="noopener">Open chapter application <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+              <a class="btn btn-primary" data-site="chapterForm" href="https://docs.google.com/forms/d/e/1FAIpQLSejsEj63CqE12hFAGWA9sx03M1tQOFnbDxb4yqMMITbZRd94w/viewform" target="_blank" rel="noopener">Open chapter application <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
               <p class="note">Want the details first? <a href="#/start-a-chapter">Read how chapters work</a>.</p>
             </div>
           </div>
@@ -902,7 +904,7 @@ html.lenis, html.lenis body { height: auto; }
             <div class="apply-aside grain">
               <p class="h-md" style="font-family:var(--font-display);font-weight:700">Become an ambassador</p>
               <p style="margin-top:10px">Tell us your school and availability, and we'll connect you with your local chapter.</p>
-              <a class="btn btn-primary" data-site="ambassadorForm" href="#/contact" target="_blank" rel="noopener">Open ambassador form <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+              <a class="btn btn-primary" data-site="ambassadorForm" href="https://docs.google.com/forms/d/1psXyws58QKIQEKZYdUTnc0SnCa-yct2DezLjP08FZ2s/viewform" target="_blank" rel="noopener">Open ambassador form <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
               <p class="note">Questions? <a href="#/contact">Contact our team</a>.</p>
             </div>
           </div>
@@ -981,14 +983,13 @@ html.lenis, html.lenis body { height: auto; }
           <p class="eyebrow">Why we exist</p>
           <h2 id="why-title" class="h-lg">Hunger and food waste are <b>the same problem</b>, seen from two sides.</h2>
         </div>
-        <p class="lede">These are the facts we share in elementary classrooms. Good food is thrown away every day while neighbors go without. Second Harvest connects the two.</p>
+        <p class="lede">Good food is thrown away every day while neighbors go without. Second Harvest connects the two.</p>
       </div>
-      <!-- TODO: confirm these figures and their sources (they come from the classroom presentation) -->
       <div class="facts reveal">
-        <div class="fact"><span class="stat-num">700,000</span><p>Virginians face food insecurity</p></div>
-        <div class="fact"><span class="stat-num">44 million</span><p>people in the U.S. lack enough food</p></div>
-        <div class="fact"><span class="stat-num">1 in 8</span><p>U.S. families are challenged with food issues</p></div>
-        <div class="fact"><span class="stat-num">1 in 5</span><p>U.S. children face hunger</p></div>
+        <div class="fact"><span class="stat-num">12.1%</span><p>of Virginians faced food insecurity in 2023</p><a class="src" href="https://map.feedingamerica.org/county/2023/overall/virginia" target="_blank" rel="noopener">Feeding America, Map the Meal Gap</a></div>
+        <div class="fact"><span class="stat-num">48 million</span><p>people in the U.S. experienced food insecurity in 2024</p><a class="src" href="https://www.feedingamerica.org/about-us/press-room/Map-the-Meal-Gap-2026" target="_blank" rel="noopener">USDA, via Feeding America</a></div>
+        <div class="fact"><span class="stat-num">14 million</span><p>of them were children</p><a class="src" href="https://www.feedingamerica.org/about-us/press-room/Map-the-Meal-Gap-2026" target="_blank" rel="noopener">USDA, via Feeding America</a></div>
+        <div class="fact"><span class="stat-num">13.5%</span><p>of U.S. households were food insecure in 2023</p><a class="src" href="https://www.ers.usda.gov/publications/pub-details?pubid=109895" target="_blank" rel="noopener">USDA Economic Research Service</a></div>
       </div>
     </div>
   </section>
@@ -1051,10 +1052,10 @@ html.lenis, html.lenis body { height: auto; }
             <h3 class="h-md" style="font-weight:700">5,200+ pounds of food donated</h3>
             <p>Food that would have been thrown away, delivered to food banks instead.</p>
           </div>
-          <span class="viz-key"><svg class="bowl" aria-hidden="true"><use href="#i-bowl"/></svg> = 52 lbs of food</span>
+          <span class="viz-key"><svg class="bowl" aria-hidden="true"><use href="#i-bowl"/></svg> = 100 lbs of food</span>
         </div>
-        <div class="pictogram" id="pictogram" role="img" aria-label="Pictogram: 100 bowls, each representing 52 pounds of food, for 5,200 pounds donated"></div>
-        <figcaption class="axis-note">Source: Second Harvest records, 2023 to present.</figcaption>
+        <div class="pictogram" id="pictogram" role="img" aria-label="Pictogram: 52 bowls, each representing 100 pounds of food, for 5,200 pounds donated"></div>
+        <figcaption class="axis-note">Each bowl is 100 pounds of food that would have been thrown away. Source: Second Harvest records, 2023 to present.</figcaption>
       </figure>
 
       <figure class="viz-card reveal" style="margin:0">
@@ -1124,7 +1125,7 @@ html.lenis, html.lenis body { height: auto; }
     <h1 id="chapter-title">Start a chapter</h1>
     <p>Turn your school's leftover lunches into meals for families in your community. We'll help you every step of the way.</p>
     <div class="btn-row" style="justify-content:center;margin-top:32px">
-      <a class="btn btn-primary" data-site="chapterForm" href="#/contact" target="_blank" rel="noopener">Apply now <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+      <a class="btn btn-primary" data-site="chapterForm" href="https://docs.google.com/forms/d/e/1FAIpQLSejsEj63CqE12hFAGWA9sx03M1tQOFnbDxb4yqMMITbZRd94w/viewform" target="_blank" rel="noopener">Apply now <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
     </div>
   </header>
 
@@ -1179,8 +1180,8 @@ html.lenis, html.lenis body { height: auto; }
         <div class="apply-aside grain">
           <p class="h-md" style="font-family:var(--font-display);font-weight:700">Application form</p>
           <p style="margin-top:10px">Ready to bring Second Harvest to your school? Start your application today.</p>
-          <a class="btn btn-primary" data-site="chapterForm" href="#/contact" target="_blank" rel="noopener">Open chapter application <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
-          <p class="note">Already in a chapter? <a href="#/" data-goto-ambassador>Use the LCPS ambassador form</a>.</p>
+          <a class="btn btn-primary" data-site="chapterForm" href="https://docs.google.com/forms/d/e/1FAIpQLSejsEj63CqE12hFAGWA9sx03M1tQOFnbDxb4yqMMITbZRd94w/viewform" target="_blank" rel="noopener">Open chapter application <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+          <p class="note">Already in a chapter? <a href="https://docs.google.com/forms/d/1psXyws58QKIQEKZYdUTnc0SnCa-yct2DezLjP08FZ2s/viewform" target="_blank" rel="noopener">Use the LCPS ambassador form</a>.</p>
         </div>
       </div>
     </div>
@@ -1194,8 +1195,8 @@ html.lenis, html.lenis body { height: auto; }
         <p class="lede">Can't find what you need? Reach out and a member of our team will get back to you.</p>
         <div class="card contact-card" style="background:var(--paper);margin-top:24px">
           <h3>Contact the chapters team</h3>
-          <a class="email-big" data-site="email" data-subject="Starting a chapter" href="#/contact"><span data-site-text="email">Email us</span></a>
-          <a class="btn btn-dark" data-site="instagram" href="#/news" target="_blank" rel="noopener"><svg class="icon"><use href="#i-instagram"/></svg> DM us on Instagram</a>
+          <a class="email-big" data-site="email" data-subject="Starting a chapter" href="mailto:secondharvest.va@gmail.com?subject=Starting%20a%20chapter"><span data-site-text="email">secondharvest.va@gmail.com</span></a>
+          <a class="btn btn-dark" data-site="instagram" href="https://www.instagram.com/secondharvestorg/" target="_blank" rel="noopener"><svg class="icon"><use href="#i-instagram"/></svg> DM us on Instagram</a>
         </div>
       </div>
       <div class="faq reveal">
@@ -1240,25 +1241,13 @@ html.lenis, html.lenis body { height: auto; }
         </figure>
         <figure class="card quote-card" style="margin:0;background:var(--paper)">
           <div class="mark" aria-hidden="true">&ldquo;</div>
-          <blockquote>Second Harvest is a wonderful student-led and organized partner in helping Loudoun County schools connect with local food shelves and charities to provide unwanted and excess food products to community members in need. In just a few short years, Second Harvest has grown from a charitable idea into an active and expanding network of student leaders and volunteers involved with over a dozen school cafeterias within the Loudoun County Public Schools (LCPS) district. The donation process is simple to get started, requires no donor transport, and the students are both easy to connect with and enthusiastic about carrying out the nonprofit&rsquo;s mission to help others. Working with Second Harvest has been a blessing, and we urge you to sign up to donate to this great cause!</blockquote>
+          <blockquote>Second Harvest is a wonderful student-led and organized partner in helping Loudoun County schools connect with local food shelves and charities to provide unwanted and excess food products to community members in need. In just a few short years, Second Harvest has grown from a charitable idea into an active and expanding network of student leaders and volunteers [in school cafeterias] within the Loudoun County Public Schools (LCPS) district. The donation process is simple to get started, requires no donor transport, and the students are both easy to connect with and enthusiastic about carrying out the nonprofit&rsquo;s mission to help others. Working with Second Harvest has been a blessing, and we urge you to sign up to donate to this great cause!</blockquote>
           <footer><span class="avatar"><svg class="icon"><use href="#i-cap"/></svg></span><span>Mr. Alec Loyd<small>Teacher, The Academies of Loudoun</small></span></footer>
         </figure>
       </div>
-      <!-- Ambassador testimonials (Jeslene, Saanvi) coming soon: replace the slot card below with a real quote card like the two above -->
-      <div class="grid grid-2 reveal" style="margin-top:clamp(14px,2vw,24px)">
-        <figure class="card quote-card slot" style="margin:0">
-          <div class="mark" aria-hidden="true">&ldquo;</div>
-          <blockquote>Ambassadors and chapter leaders: what has Second Harvest meant to you? Tell us about your <strong>team</strong> experience.</blockquote>
-          <footer><span class="avatar"><svg class="icon"><use href="#i-users"/></svg></span><span>Ambassador stories<small>Coming soon</small></span></footer>
-        </figure>
-        <figure class="card quote-card slot" style="margin:0">
-          <div class="mark" aria-hidden="true">&ldquo;</div>
-          <blockquote>Our <strong>sponsors</strong> make this work possible. We'd love to share why you support student-led food recovery.</blockquote>
-          <footer><span class="avatar"><svg class="icon"><use href="#i-handshake"/></svg></span><span>Sponsor testimonial<small>Coming soon</small></span></footer>
-        </figure>
-      </div>
+      <!-- To add more testimonials (e.g. Jeslene, Saanvi), copy one of the quote cards above into this grid -->
       <div class="center" style="margin-top:36px">
-        <a class="btn btn-primary" data-site="testimonialForm" href="#/contact" target="_blank" rel="noopener">Share your experience <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+        <a class="btn btn-primary" data-site="testimonialForm" href="https://docs.google.com/forms/d/e/1FAIpQLSdC8IXWd35mb-Pu7hMIXRep4EBbqRKzUgDVwxAJ-h0zPM4pEw/viewform" target="_blank" rel="noopener">Share your experience <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
       </div>
     </div>
   </section>
@@ -1344,7 +1333,7 @@ html.lenis, html.lenis body { height: auto; }
           <h2 id="ig-title" class="h-xl" style="margin-top:14px">Follow the <b>harvest</b></h2>
           <p>Join 1,000+ followers for collection updates, classroom visits and new chapter launches.</p>
           <div class="btn-row" style="margin-top:28px">
-            <a class="btn btn-primary" data-site="instagram" href="#/contact" target="_blank" rel="noopener">Follow on Instagram <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="btn btn-primary" data-site="instagram" href="https://www.instagram.com/secondharvestorg/" target="_blank" rel="noopener">Follow on Instagram <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
           </div>
         </div>
         <div class="ig-grid" aria-hidden="true">
@@ -1375,20 +1364,20 @@ html.lenis, html.lenis body { height: auto; }
   <section class="section" aria-label="Ways to reach us">
     <div class="wrap stack-lg">
       <div class="center reveal">
-        <a class="email-big" data-site="email" href="#/contact"><span data-site-text="email">Email address coming soon</span></a>
+        <a class="email-big" data-site="email" href="mailto:secondharvest.va@gmail.com"><span data-site-text="email">secondharvest.va@gmail.com</span></a>
       </div>
       <div class="grid grid-3 reveal">
         <article class="card contact-card" style="background:var(--paper)">
           <div class="card-icon"><svg class="icon"><use href="#i-mail"/></svg></div>
           <h2 class="h-md" style="font-weight:700">General contact</h2>
           <p>Questions about Second Harvest, volunteering or our programs.</p>
-          <a class="btn btn-dark" data-site="email" data-subject="General question" href="#/contact">Send a message <svg class="icon"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-dark" data-site="email" data-subject="General question" href="mailto:secondharvest.va@gmail.com?subject=General%20question">Send a message <svg class="icon"><use href="#i-arrow"/></svg></a>
         </article>
         <article class="card contact-card" style="background:var(--bread)">
           <div class="card-icon" style="background:var(--paper);color:var(--crust)"><svg class="icon"><use href="#i-handshake"/></svg></div>
           <h2 class="h-md" style="font-weight:700">Partnership inquiries</h2>
           <p style="color:var(--ink)">Schools, food banks, businesses and sponsors: let's work together to fight hunger in Loudoun.</p>
-          <a class="btn btn-dark" data-site="email" data-subject="Partnership inquiry" href="#/contact">Propose a partnership <svg class="icon"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-dark" data-site="email" data-subject="Partnership inquiry" href="mailto:secondharvest.va@gmail.com?subject=Partnership%20inquiry">Propose a partnership <svg class="icon"><use href="#i-arrow"/></svg></a>
         </article>
         <article class="card contact-card" style="background:var(--paper)">
           <div class="card-icon"><svg class="icon"><use href="#i-cap"/></svg></div>
@@ -1400,7 +1389,7 @@ html.lenis, html.lenis body { height: auto; }
       <div class="card reveal" style="background:var(--wheat)">
         <div class="contact-meta">
           <div><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Aldie &middot; Loudoun County, Virginia</div>
-          <div><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg> <a data-site="instagram" href="#/news" target="_blank" rel="noopener">Follow us on Instagram</a></div>
+          <div><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg> <a data-site="instagram" href="https://www.instagram.com/secondharvestorg/" target="_blank" rel="noopener">Follow us on Instagram</a></div>
           <div><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg> Second Harvest is a youth-led 501(c)(3) nonprofit organization.</div>
         </div>
       </div>
@@ -1446,9 +1435,9 @@ html.lenis, html.lenis body { height: auto; }
       <h3>Get involved</h3>
       <ul>
         <li><a href="#/start-a-chapter">Start a chapter</a></li>
-        <li><a data-site="ambassadorForm" href="#/contact" target="_blank" rel="noopener">LCPS ambassador form</a></li>
+        <li><a data-site="ambassadorForm" href="https://docs.google.com/forms/d/1psXyws58QKIQEKZYdUTnc0SnCa-yct2DezLjP08FZ2s/viewform" target="_blank" rel="noopener">LCPS ambassador form</a></li>
         <li><a href="#/contact">Contact &amp; partnerships</a></li>
-        <li><a data-site="instagram" href="#/news" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a data-site="instagram" href="https://www.instagram.com/secondharvestorg/" target="_blank" rel="noopener">Instagram</a></li>
       </ul>
     </div>
   </div>
@@ -1782,9 +1771,9 @@ const SITE = {
     nums.forEach(n => io.observe(n));
   })();
 
-  /* --- Pictogram: 100 bowls x 52 lbs -------------------------------------- */
+  /* --- Pictogram: 52 bowls x 100 lbs (5,200 lbs) -------------------------- */
   const pic = document.getElementById("pictogram");
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 52; i++) {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     s.setAttribute("class", "bowl"); s.setAttribute("aria-hidden", "true");
     s.style.transitionDelay = (reduceMotion ? 0 : i * 12) + "ms";
