@@ -330,6 +330,25 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 
+/* Email chooser */
+.mailbox { border: 0; padding: 0; border-radius: 24px; background: var(--paper); color: var(--ink); width: min(420px, calc(100vw - 32px)); box-shadow: 0 30px 80px -20px rgba(30,36,10,.55); }
+.mailbox::backdrop { background: rgba(43,51,22,.45); backdrop-filter: blur(3px); }
+.mailbox[open] { animation: mbIn .35s cubic-bezier(.16,1,.3,1); }
+@keyframes mbIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.mailbox .mb-in { padding: 26px 24px 22px; display: grid; gap: 14px; }
+.mailbox h2 { font-size: 1.3rem; font-weight: 800; padding-right: 40px; }
+.mailbox .mb-sub { color: var(--ink-2); font-size: .95rem; margin-top: -6px; }
+.mailbox .mb-addr { display: flex; align-items: center; gap: 8px; background: var(--cream); border-radius: 14px; padding: 6px 6px 6px 14px; }
+.mailbox .mb-addr span { flex: 1; min-width: 0; font-weight: 700; font-size: clamp(.82rem, 3.6vw, 1rem); overflow-wrap: anywhere; user-select: all; }
+.mailbox .mb-copy { flex: none; border: 0; cursor: pointer; border-radius: 10px; padding: 10px 14px; min-height: 44px; font: 700 .85rem var(--font-body); background: var(--ink); color: var(--cream); }
+.mailbox .mb-opts { display: grid; gap: 8px; }
+.mailbox .mb-opts a { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; border-radius: 999px; text-decoration: none; font: 700 .95rem var(--font-body); }
+.mailbox .mb-gmail { background: var(--bread); color: var(--ink); }
+.mailbox .mb-app { box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+.mailbox .mb-x { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer; background: var(--cream); color: var(--ink); display: grid; place-items: center; }
+.mailbox .mb-x .icon { width: 18px; height: 18px; }
+.mailbox .mb-status { min-height: 1.2em; font-size: .88rem; font-weight: 600; color: var(--sage-deep); text-align: center; margin: 0; }
+
 /* Floating credentials card, like the partner badge under the reference hero */
 .creds {
   position: relative; z-index: 5; margin: -34px auto 0; width: fit-content; max-width: calc(100% - 2 * var(--gutter));
@@ -1391,6 +1410,20 @@ html.lenis, html.lenis body { height: auto; }
 
 </main>
 
+<dialog class="mailbox" id="mailbox" aria-labelledby="mb-title" data-lenis-prevent>
+  <div class="mb-in">
+    <button class="mb-x" type="button" id="mb-close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    <h2 id="mb-title">Email Second Harvest</h2>
+    <p class="mb-sub" id="mb-sub">Pick how you'd like to send it.</p>
+    <div class="mb-addr"><span id="mb-email"></span><button class="mb-copy" type="button" id="mb-copy">Copy</button></div>
+    <div class="mb-opts">
+      <a class="mb-gmail" id="mb-gmail" href="#" target="_blank" rel="noopener">Open in Gmail <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+      <a class="mb-app" id="mb-app" href="#">Open my email app</a>
+    </div>
+    <p class="mb-status" id="mb-status" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
 <footer class="site-footer">
   <div class="footer-grid">
     <div class="stack">
@@ -1442,6 +1475,35 @@ const SITE = {
 (function () {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* --- Email chooser: Gmail, email app, or copy (mailto alone does nothing on many computers) --- */
+  const mb = document.getElementById("mailbox");
+  function openMailbox(subject) {
+    if (!mb || typeof mb.showModal !== "function" || !SITE.email) return false;
+    const su = subject ? "&su=" + encodeURIComponent(subject) : "";
+    document.getElementById("mb-email").textContent = SITE.email;
+    document.getElementById("mb-sub").textContent = subject ? `Subject: ${subject}` : "Pick how you'd like to send it.";
+    document.getElementById("mb-gmail").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(SITE.email) + su;
+    document.getElementById("mb-app").href = "mailto:" + SITE.email + (subject ? "?subject=" + encodeURIComponent(subject) : "");
+    document.getElementById("mb-status").textContent = "";
+    if (window.lenis) window.lenis.stop();
+    mb.showModal();
+    return true;
+  }
+  if (mb) {
+    const close = () => mb.close();
+    document.getElementById("mb-close").addEventListener("click", close);
+    mb.addEventListener("click", e => { if (e.target === mb) close(); });
+    mb.addEventListener("close", () => { if (window.lenis) window.lenis.start(); });
+    document.getElementById("mb-gmail").addEventListener("click", () => setTimeout(close, 300));
+    document.getElementById("mb-app").addEventListener("click", () => setTimeout(close, 300));
+    document.getElementById("mb-copy").addEventListener("click", () => {
+      const st = document.getElementById("mb-status"), addr = SITE.email;
+      const done = () => { st.textContent = "Copied " + addr; };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById("mb-email")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); st.textContent = "Selected. Press Ctrl+C (or Cmd+C) to copy."; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(addr).then(done, fallback); else fallback();
+    });
+  }
+
   /* --- Wire up settings ---------------------------------------------------- */
   document.querySelectorAll("[data-site]").forEach(el => {
     const key = el.dataset.site, value = SITE[key];
@@ -1449,6 +1511,7 @@ const SITE = {
     if (key === "email") {
       el.href = "mailto:" + value + (el.dataset.subject ? "?subject=" + encodeURIComponent(el.dataset.subject) : "");
       el.removeAttribute("target");
+      el.addEventListener("click", e => { if (openMailbox(el.dataset.subject || "")) e.preventDefault(); });
     } else {
       el.href = value;
     }
